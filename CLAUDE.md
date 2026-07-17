@@ -1,80 +1,159 @@
-# PipeFlowGame — Claude Code Project Context
+# Rootbound (repo: PipeFlowGame) — Claude Code Project Context
 
 ## Project Overview
-A grid-based pipe-connection puzzle game for mobile. Player rotates pipe tiles
-to route water from a source tile to a goal tile within a limited number of
-moves. Inspired by games like Infinity Loop / Zen Flow / Plumber-style puzzles.
+A grid-based **pipe/root-connection puzzle** for mobile, working title **"Rootbound."**
+The player rotates tiles to route water from a source (a stone well) to a goal (a seed)
+within a limited number of moves; solving a level grows a tree above ground. Mechanically
+it's a Plumber/Infinity-Loop-style pipe puzzle **re-skinned as a nature/ecosystem theme**,
+wrapped in a **Candy-Crush-style shell**: animated splash → main menu → scrollable
+level-select (worlds, locked/unlocked/completed, stars) → gameplay → win/lose, with
+persistent progress, power-ups, and juicy transitions. Approved visual target:
+repo-root `ChatGPT Image Jul 15, 2026, 12_16_23 PM.png`.
 
-## Tech Stack
-- **Engine:** Unity 2022.3 LTS
-- **Language:** C#
-- **Render Pipeline:** 2D (URP or 2D Core — whichever the project was created with)
-- **Target Platform:** Android (Google Play), built with React Native/Play
-  Console publishing pipeline separately — this project is Unity-only
-- **Version Control:** Git
+The pipe **engine already works**; the current effort is building the polished shell and
+content pipeline on top of it — not rewriting the mechanic.
 
-## Current Build Phase
-> Update this line as we progress so every session starts with the right context.
+## Tech Stack (verified — keep accurate)
+- **Engine:** Unity **6.5 (6000.5.3f1)**  ← not 2022.3; do not assume old APIs.
+- **Language:** C#  ·  **Render pipeline:** URP **17.5** (currently the **3D** Universal
+  Renderer from the blank template — migrating to the **URP 2D Renderer** is a planned
+  size/perf task, see Performance).
+- **Input:** new **Input System** only (legacy input disabled).  **UI:** UGUI 2.5 (TMP
+  bundled; import "TMP Essentials" once).  **No tween lib yet** (PrimeTween planned for M6 juice).
+- **IAP:** Unity IAP 4.15 already installed.  **Target:** Android → **AAB** on Google Play.
+  Bundle id `com.rootbound.game`, portrait-locked.
 
-**Phase 3 — Win/lose loop** (core gameplay playable; art/juice, data-driven
-level pipeline beyond the one test level, and power-ups are still todo)
+## Project Layout
+> Git repo root is `PipeFlowGame/`; the **Unity project is nested one level down** at
+> `PipeFlowGame/PipeFlowGame/`. All asset paths below are inside the nested project.
+```
+Assets/Scripts/
+  Core/     PipeDir, PipeTile, FlowSolver, GridManager, LevelController, TileVisual,
+            TileSpriteFactory, CameraFramer
+  Levels/   LevelData, LevelCatalog, StarRating   (+ TestLevel01.asset, LevelCatalog.asset)
+  Save/     SaveData, SaveManager
+  App/      GameFlow
+  UI/       ScreenManager, UIScreen, ScreenTransition, CurtainOverlay, SafeAreaFitter,
+            Screens/{Splash,MainMenu,LevelSelect,GameplayHud,Win,Lose}Screen, HudController(legacy)
+  PowerUps/ (empty — M4)      Art/ (M6, TileSpriteSet)      Editor/ RootboundEditorTools, RootboundSelfTest
+```
 
-Roadmap:
-0. Environment setup
-1. Single tile prototype (rotate on tap)
-2. Full grid + flow logic (flood-fill water path)
-3. Win/lose loop (moves counter, win/lose screens)
-4. Level content pipeline (data-driven levels, not hand-coded)
-5. Power-ups (Shovel, Water Drop, Hint)
-6. Art & juice (real sprites, animation, sound, particles)
-7. Monetization (ads / IAP)
-8. Publish to Google Play
-9. Post-launch (analytics, live-ops)
+## Current Status
+**Milestone 1 (end-to-end flow shell) code is written and VERIFIED** (compile clean;
+`Rootbound ▸ Run Self-Test` = 41/41 logic assertions pass). **Scene/prefab wiring is a
+manual Editor step still pending** — follow repo-root `ROOTBOUND_M1_SETUP.md`. Once wired,
+the full Splash→Menu→LevelSelect→Gameplay→Win/Lose→Next loop runs with placeholder art.
 
-## Core Architecture (established in Phase 1–2)
+Roadmap (milestones — keep this line current each session):
+- **M0** ✅ config (portrait lock, bundle id) · **M1** ✅ flow-shell code (wiring pending)
+- **M2** level catalog + scrollable level-map with real save states (replace 3-button stub)
+- **M3** HUD to mockup (GOAL/WATER/stars, TMP), real Win/Lose panels · **M4** power-ups
+  (Shovel/WaterDrop/Hint) · **M5** responsive polish + URP 2D renderer · **M6** art + juice
+- **M7** audio, settings, monetization (ads/IAP), then publish + live-ops.
 
-- `PipeTile.cs` — single tile component. Holds a `PipeDir` flags bitmask of
-  open sides (N/E/S/W), rotates 90° clockwise on tap, exposes
-  `isSource` / `isGoal` / `isBlocked` flags.
-- `FlowSolver.cs` — static flood-fill algorithm. Given the tile grid and the
-  source tile, returns the set of tiles currently receiving water.
-- `GridManager.cs` — builds/holds the `PipeTile[,]` grid, listens for tile
-  rotation events, re-runs `FlowSolver` after every move, updates visuals.
-- `LevelController.cs` — tracks moves remaining, win/lose state, and
-  power-up counts (Shovel, Water Drop, Hint).
+## Architecture
+**Puzzle engine (Core — established, don't redesign):** `PipeTile` holds a `PipeDir` flags
+bitmask (N/E/S/W) and rotates 90° CW on tap. `FlowSolver.Solve(grid, source)` is a static
+flood-fill (source emits all sides; goal accepts any side) returning the wet tiles.
+`GridManager` builds the runtime grid from `LevelData`, reads taps (Input System +
+Physics2D raycast), re-solves after each move. `LevelController` owns moves/win/lose state
+and fires events.
 
-Keep new systems consistent with this event-driven pattern: tiles fire
-events, the grid manager reacts and recalculates, the level controller owns
-game state. Avoid tightly coupling gameplay logic directly into UI scripts.
+**Shell (new — M1):** single **persistent scene**; UI screens are `CanvasGroup` panels
+(never SetActive-toggled) discovered and driven by `ScreenManager` (base screen + one modal).
+`GameFlow` is the orchestrator: it sequences levels, reuses `LevelController.StartLevel(LevelData)`,
+and maps domain events (win/lose) to screen changes. `LevelCatalog` (ScriptableObject, worlds
+→ `LevelData[]`, flat global index) is the level source; `SaveManager` persists progress as
+atomic JSON in `persistentDataPath`; `CameraFramer` fits any N×M grid to portrait with HUD
+bands; `StarRating` scores stars from moves-used vs par.
+
+**Principles (follow for all new systems):** event-driven (tiles fire events → grid reacts →
+controller owns state → UI is purely reactive); **UI never drives gameplay logic**; extend
+`FlowSolver`, never duplicate pathing; content is **data, not code**; decouple SDKs behind
+interfaces (`ISaveService`/`IAdsService`/…) so gameplay never `#if`s on a vendor.
 
 ## Coding Conventions
-- PascalCase for public members and methods, camelCase for private fields.
-- Prefer `[SerializeField] private` over public fields for Inspector-exposed
-  values that shouldn't be set from other scripts.
-- Use events (`Action`) for cross-system communication instead of direct
-  references where possible, to keep systems decoupled.
-- Comment *why*, not *what*, for anything non-obvious (e.g. why a flood-fill
-  treats the source tile as emitting in all directions).
-- No magic numbers for grid size, move counts, etc. — pull from
-  `LevelController` / level data, not hardcoded.
+- PascalCase public / camelCase private; prefer `[SerializeField] private` over public.
+- Cross-system comms via `Action` events, not direct refs, where practical.
+- Comment **why**, not what, for anything non-obvious. **No magic numbers** — pull grid size,
+  moves, thresholds from `LevelData`/`LevelController`, never hardcode.
+- Dynamic text: `TMP_Text.SetText(...)` (not `.text = x.ToString()`) and only on change,
+  never per-frame. Keep the flow-solve path allocation-free (cache & `Clear()` collections;
+  no LINQ/string building in `Update` or the solver).
 
-## Folder Structure (target)
-```
-Assets/
-  Scripts/
-    Core/        <- PipeTile, FlowSolver, GridManager, LevelController
-    UI/
-    Levels/      <- level data assets, once Phase 4 starts
-    PowerUps/
-  Prefabs/
-  Sprites/
-  Scenes/
-```
+## Verification (how to actually test — Unity 6.5 is installed at the matching version)
+- **Compile headless:** `"/Applications/Unity/Hub/Editor/6000.5.3f1/Unity.app/Contents/MacOS/Unity"
+  -batchmode -nographics -quit -projectPath <nested> -logFile <log>` → grep log for `error CS`.
+  (Close the Editor first — it locks the project.)
+- **Run logic self-test:** same command with `-executeMethod PipeFlow.EditorTools.RootboundSelfTest.RunAll`
+  (exit code 1 on failure). Covers PipeDir, FlowSolver, StarRating, LevelCatalog, SaveManager
+  round-trip. In-Editor: menu `Rootbound ▸ Run Self-Test`.
+- **Flow/scene** can only be verified by the Editor **Play** test (coroutines + wiring) — see the setup guide.
+- Grow the self-test whenever you touch Core/Levels/Save logic. Consider EditMode tests + GameCI later.
+
+---
+## Large-studio practices, tailored to a solo dev (why: ship small, secure, fast — like the big casual studios, without their overhead)
+
+### App size — cap the base, stream the rest (target base install < ~40 MB; must beat Play's 150 MB warning)
+NOW (biggest wins, in order): (1) **Sprite Atlases** + **ASTC** (6×6 default, 4×4 hero, 8×8
+backgrounds), **Max Size 2048**, **mipmaps OFF**, Read/Write OFF for all 2D. (2) **IL2CPP +
+Managed Stripping = High** (+ a narrow `link.xml` only if reflection breaks), **Strip Engine
+Code on**, **.NET Standard 2.1**. (3) **Disable unused built-in modules/packages** (3D & 2D
+Physics if unused, Terrain, XR, Video, Cinemachine/Timeline/Visual Scripting) — one unused
+package can double build size; **audit every third-party SDK** (an ad/analytics SDK can dwarf
+all art). (4) **Audio:** Vorbis + Force-To-Mono; Streaming for music, Decompress-On-Load for
+SFX; 22 kHz UI SFX. (5) Ship **AAB** with **R8 Minify (Release)**; ARM64 required. (6) **Static
+TMP font atlas** (only glyphs used, ≤1024). (7) **Measure every build:** Editor Log size
+breakdown + Build Report Inspector; fix the top-5 assets.
+LATER: **Play Asset Delivery** (install-time for intro levels, fast-follow for the rest);
+Addressables + remote CDN **only if** content grows large.
+9-slice panels/buttons to delete bitmap art (already the plan).
+
+### Security & Play compliance — the real risk is compliance, not cheating (offline single-player)
+MUST (or the app gets removed): **privacy policy** (public URL + in-app, naming AdMob/Unity
+Ads/IAP + Advertising-ID use); **accurate Data Safety form** (declare Advertising ID collected/
+shared by the ad SDK); **`AD_ID` permission**; **Google UMP consent** for EEA/UK (`Update()` →
+`LoadAndShowConsentFormIfRequired()` → gate ads on `CanRequestAds()`) + a re-consent entry;
+CCPA/US-states via UMP; **target API 35 now, 36 before Aug 2026**; IARC content rating;
+**decide target audience — recommend 13+/not-for-children** to avoid the Families/COPPA regime;
+**use test ads, never click your own live ads** (non-appealable ban); **acknowledge IAP within
+3 days** (Unity IAP does this on complete) or Google auto-refunds.
+SHOULD (cheap, an afternoon): **HMAC-SHA256 + light obfuscation** on the save (detection, not
+DRM — reject/reset on mismatch); **local IAP validation** via Receipt Obfuscator `GooglePlayTangle`
++ `CrossPlatformValidator`; keep IL2CPP; **no real secret in a string literal**; **keystore
+hygiene** (Play App Signing, back up upload key ≥2 places, never commit); R8; `usesCleartextTraffic="false"`.
+SKIP for now (overkill without a backend/shared economy): **Play Integrity API**, commercial
+obfuscation/anti-tamper, full save encryption as anti-cheat, cert pinning, server-side receipt
+validation. AdMob (Google Mobile Ads) is the recommended ad base; add mediation only after traffic.
+
+### Performance — it's a turn-based grid puzzle; most generic mobile advice doesn't apply
+NOW: **`Application.targetFrameRate = 30` + `vSyncCount = 0`** (60 fps just drains battery here;
+use `OnDemandRendering` to throttle while the board is idle, full rate during tweens). **Disable
+Physics2D simulation** (`simulationMode = Script`) — you don't simulate. **Incremental GC on**;
+keep `FlowSolver` **allocation-free**. **Pool tiles** (`UnityEngine.Pool`); the **200-node
+level-select MUST be a virtualized/recycling ScrollRect**, never 200 live nodes (this is the one
+real UGUI stress point). **URP 2D Renderer** (no Light2D — bake glow into sprites). **Split HUD
+canvases** (static vs the changing moves/water), **raycast-target OFF** on non-interactive UI,
+CanvasGroup (not SetActive) for screens — all already the pattern.
+LATER: Remote Config (Firebase/Unity) for difficulty/prices/events + A/B; Addressables/CDN or a
+JSON-from-backend endpoint for server-driven level packs; service impls behind interfaces.
+SKIP: Zenject (unmaintained — VContainer only if a DI need ever appears), DOTS/ECS, LOD/mesh/
+instancing tuning, a heavy event bus early, 60 fps.
+
+### Architecture direction (adopt lightly now)
+~4 **assembly definitions** (Core / Gameplay / UI / Services) aligned to namespaces — faster
+compiles + enforced dependency direction (and enables EditMode tests). A **composition root**
+that news up services (skip a DI container until it hurts). A small **screen-flow FSM** (already
+`ScreenManager`+`GameFlow`). **ScriptableObject-driven** levels/config (already `LevelData`/
+`LevelCatalog`) — the on-ramp to remote content. Save behind `ISaveService` for later cloud save.
 
 ## What NOT to do
-- Don't add Unity Editor-only setup steps to scripts that need to run at
-  runtime (scene wiring, Inspector references) — flag those as manual steps
-  for the human instead.
-- Don't introduce a new grid/pathing algorithm without checking `FlowSolver.cs`
-  first — extend it rather than duplicating logic elsewhere.
-- Don't hardcode level content in code — Phase 4 will move this to data.
+- Don't put Editor-only scene wiring / Inspector setup inside runtime scripts — flag it as a
+  manual step for the human (see `ROOTBOUND_M1_SETUP.md`); use `Editor/` scripts for tooling.
+- Don't introduce a new grid/pathing algorithm without checking `FlowSolver.cs` — extend it.
+- Don't hardcode level content in code — it's data (`LevelData`/`LevelCatalog`).
+- Don't call `GridManager.BuildGrid` without the built-in `ClearGrid` (grids would stack) and
+  don't re-enable `LevelController` auto-start in the shipping flow (`GameFlow` drives levels).
+- Don't target 60 fps, add Light2D, over-engineer DI/anti-tamper, or put secrets in strings.
+- Don't ship without the MUST compliance list above (privacy policy + Data Safety + UMP consent).
+- Don't assume Unity 2022 APIs — this is Unity 6.5.

@@ -34,6 +34,10 @@ namespace PipeFlow.Levels
         public int width = 7;
         public int height = 8;
         public int moveLimit = 25;
+
+        [Tooltip("Solve within this many moves to earn 3 stars. 0 = auto (60% of moveLimit).")]
+        public int parMoves = 0;
+
         public TileDefinition[] tiles;
 
         public TileDefinition GetTile(int x, int y) => tiles[y * width + x];

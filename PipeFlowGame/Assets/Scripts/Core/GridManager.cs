@@ -39,6 +39,10 @@ namespace PipeFlow.Core
 
         public void BuildGrid(LevelData data)
         {
+            // Always start from a clean slate: replay/next-level call BuildGrid
+            // again, and without this the runtime-created tiles would stack.
+            ClearGrid();
+
             levelData = data;
             grid = new PipeTile[data.width, data.height];
 
@@ -56,6 +60,27 @@ namespace PipeFlow.Core
             }
 
             RecalculateFlow(isInitial: true);
+        }
+
+        /// <summary>
+        /// Destroys all tiles from a previous level and clears cached references.
+        /// Safe to call when no grid exists. Tiles are children of this transform,
+        /// so we also sweep any stray children left by a partial build.
+        /// </summary>
+        public void ClearGrid()
+        {
+            if (grid != null)
+            {
+                foreach (var tile in grid)
+                    if (tile != null) Destroy(tile.gameObject);
+                grid = null;
+            }
+
+            for (int i = transform.childCount - 1; i >= 0; i--)
+                Destroy(transform.GetChild(i).gameObject);
+
+            source = null;
+            goal = null;
         }
 
         private PipeTile CreateTile(int x, int y, TileDefinition def)
@@ -91,6 +116,12 @@ namespace PipeFlow.Core
         {
             Vector2? tapScreenPos = ReadTapThisFrame();
             if (tapScreenPos == null) return;
+
+            // Ignore taps that land on UI (HUD cards, power-up bar, or any modal
+            // panel): those must not rotate tiles sitting behind them. Guarded for
+            // a missing EventSystem so this is safe before one is added to the scene.
+            var eventSystem = UnityEngine.EventSystems.EventSystem.current;
+            if (eventSystem != null && eventSystem.IsPointerOverGameObject()) return;
 
             var tile = RaycastTile(tapScreenPos.Value);
             if (tile == null) return;

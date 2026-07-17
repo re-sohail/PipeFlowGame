@@ -1,0 +1,10 @@
+# ninja log v5
+1	743	1784117670959258677	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	588c66c2d6995ba5
+0	756	1784117670972048020	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	e464e123acdb5567
+1	788	1784117671005437879	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	7de0f41d90ca2b95
+1	795	1784117671012928968	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	bf4551283fe0e4a0
+1	829	1784117671034205235	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	17a574a974ea5d65
+1	856	1784117671073052390	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	c79b4be231ed335a
+1	923	1784117671140180276	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	8f842fc37e80e951
+0	1000	1784117671215460709	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	538b8a9287b77a90
+1000	1061	1784117671276545506	/Users/mrmacbook/Desktop/PipeFlowGame/PipeFlowGame/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/443t2q4n/obj/arm64-v8a/libgame.so	a65f53b41c5a90bd
