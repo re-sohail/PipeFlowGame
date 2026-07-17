@@ -20,8 +20,11 @@ content pipeline on top of it — not rewriting the mechanic.
   size/perf task, see Performance).
 - **Input:** new **Input System** only (legacy input disabled).  **UI:** UGUI 2.5 (TMP
   bundled; import "TMP Essentials" once).  **No tween lib yet** (PrimeTween planned for M6 juice).
-- **IAP:** Unity IAP 4.15 already installed.  **Target:** Android → **AAB** on Google Play.
-  Bundle id `com.rootbound.game`, portrait-locked.
+- **IAP:** removed for now — the un-configured template package (`com.unity.purchasing`) threw a
+  startup `OverflowException`; re-add it at M7 when building monetization.  **Removed unused template
+  packages** (AI Assistant/Inference/Navigation, Multiplayer Center, Visual Scripting, XR legacy,
+  Analytics, Collab) to fix editor-startup errors and shrink the build.  **Target:** Android → **AAB**
+  on Google Play. Bundle id `com.rootbound.game`, portrait-locked.
 
 ## Project Layout
 > Git repo root is `PipeFlowGame/`; the **Unity project is nested one level down** at
