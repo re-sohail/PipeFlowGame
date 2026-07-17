@@ -31,18 +31,23 @@ Assets/Scripts/
   Core/     PipeDir, PipeTile, FlowSolver, GridManager, LevelController, TileVisual,
             TileSpriteFactory, CameraFramer
   Levels/   LevelData, LevelCatalog, StarRating   (+ TestLevel01.asset, LevelCatalog.asset)
-  Save/     SaveData, SaveManager
+  Save/     SaveData, SaveManager (facade), ISaveStore, LocalFileSaveStore, SaveIntegrity,
+            SaveMigrations, LivesSystem   ← robust local save + lives (done, 65/65 self-test)
   App/      GameFlow
-  UI/       ScreenManager, UIScreen, ScreenTransition, CurtainOverlay, SafeAreaFitter,
-            Screens/{Splash,MainMenu,LevelSelect,GameplayHud,Win,Lose}Screen, HudController(legacy)
+  UI/       ScreenManager, UIScreen, ScreenTransition, CurtainOverlay, SafeAreaFitter, HeartsView,
+            Screens/{Splash,MainMenu,LevelSelect,GameplayHud,Win,Lose,OutOfLives}Screen, HudController(legacy)
   PowerUps/ (empty — M4)      Art/ (M6, TileSpriteSet)      Editor/ RootboundEditorTools, RootboundSelfTest
 ```
 
 ## Current Status
-**Milestone 1 (end-to-end flow shell) code is written and VERIFIED** (compile clean;
-`Rootbound ▸ Run Self-Test` = 41/41 logic assertions pass). **Scene/prefab wiring is a
-manual Editor step still pending** — follow repo-root `ROOTBOUND_M1_SETUP.md`. Once wired,
-the full Splash→Menu→LevelSelect→Gameplay→Win/Lose→Next loop runs with placeholder art.
+**Milestone 1 (end-to-end flow shell) + a robust local save/lives layer are written and VERIFIED**
+(compile clean; `Rootbound ▸ Run Self-Test` = 65/65 logic assertions pass). The save system
+persists all progress to an integrity-checked (HMAC), atomic, `.bak`-auto-recovering, migrating
+local JSON file, autosaves on `OnApplicationPause`, and includes a full **lives/hearts** system
+(timestamp-based regen). No-login cloud restore via **Android Auto Backup** now (Google Play Games
+Saved Games later). See `ROOTBOUND_SAVE_SETUP.md`. **Scene/prefab wiring is a manual Editor step
+still pending** — follow `ROOTBOUND_M1_SETUP.md`. Once wired, the full
+Splash→Menu→LevelSelect→Gameplay→Win/Lose→Next loop runs with placeholder art.
 
 Roadmap (milestones — keep this line current each session):
 - **M0** ✅ config (portrait lock, bundle id) · **M1** ✅ flow-shell code (wiring pending)
@@ -156,4 +161,7 @@ that news up services (skip a DI container until it hurts). A small **screen-flo
   don't re-enable `LevelController` auto-start in the shipping flow (`GameFlow` drives levels).
 - Don't target 60 fps, add Light2D, over-engineer DI/anti-tamper, or put secrets in strings.
 - Don't ship without the MUST compliance list above (privacy policy + Data Safety + UMP consent).
+- Save layer: don't add SQLite (the local file is source of truth), don't fight forward-clock
+  life cheating (only clamp backward), treat HMAC as detection not DRM, and remember
+  `OnApplicationPause` is the load-bearing save hook (mobile apps are killed, not quit).
 - Don't assume Unity 2022 APIs — this is Unity 6.5.

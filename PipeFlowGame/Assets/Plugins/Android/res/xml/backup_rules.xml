@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy Auto Backup rules for Android 11 and below (API < 31). Referenced from the app
+  manifest via android:fullBackupContent="@xml/backup_rules". Same intent as
+  data_extraction_rules.xml: back up the internal files dir (the save file).
+-->
+<full-backup-content>
+    <include domain="file" path="." />
+</full-backup-content>

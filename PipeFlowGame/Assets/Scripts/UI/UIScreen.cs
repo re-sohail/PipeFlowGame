@@ -10,7 +10,8 @@ namespace PipeFlow.UI
         LevelSelect,
         GameplayHud,
         Win,
-        Lose
+        Lose,
+        OutOfLives   // keep last so existing serialized Id values don't shift
     }
 
     /// <summary>

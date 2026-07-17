@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ (API 31+) backup/transfer rules. Referenced from the app manifest via
+  android:dataExtractionRules="@xml/data_extraction_rules". Backs up the app's internal
+  files directory, which is where Application.persistentDataPath (rootbound_save.json)
+  lives — giving free reinstall / new-device restore tied to the user's Google account,
+  no login. playerId is intentionally included (keeps the same player identity on restore).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="." />
+    </device-transfer>
+</data-extraction-rules>

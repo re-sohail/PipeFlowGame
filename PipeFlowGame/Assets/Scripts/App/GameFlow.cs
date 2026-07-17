@@ -82,7 +82,15 @@ namespace PipeFlow.App
                 yield break;
             }
 
+            // Lives gate — like Candy Crush, entering a level costs/needs a life.
+            if (saveManager != null && !saveManager.HasLife())
+            {
+                screenManager.Show(ScreenId.OutOfLives, asModal: true);
+                yield break;
+            }
+
             CurrentIndex = globalIndex;
+            if (saveManager != null) saveManager.SetCurrentLevel(globalIndex); // resume point
 
             if (curtain != null) yield return curtain.FadeToBlack();
 
@@ -97,8 +105,15 @@ namespace PipeFlow.App
 
         private void OnLevelStateChanged(LevelState state)
         {
-            if (state == LevelState.Won) StartCoroutine(OnWonRoutine());
-            else if (state == LevelState.Lost) screenManager.Show(ScreenId.Lose, asModal: true);
+            if (state == LevelState.Won)
+            {
+                StartCoroutine(OnWonRoutine());
+            }
+            else if (state == LevelState.Lost)
+            {
+                if (saveManager != null) saveManager.SpendLife(); // failing a level costs a heart
+                screenManager.Show(ScreenId.Lose, asModal: true);
+            }
         }
 
         private IEnumerator OnWonRoutine()
@@ -111,6 +126,7 @@ namespace PipeFlow.App
                 saveManager.SetLevelResult(CurrentIndex, stars, movesUsed);
                 saveManager.UnlockNext(CurrentIndex);
                 saveManager.AddCoins(coinsPerWin);
+                saveManager.RecordWin(movesUsed);
             }
 
             // Small beat before the modal so the final water-fill reads on screen.
