@@ -33,13 +33,17 @@ content pipeline on top of it — not rewriting the mechanic.
 Assets/Scripts/
   Core/     PipeDir, PipeTile, FlowSolver, GridManager, LevelController, TileVisual,
             TileSpriteFactory, CameraFramer
-  Levels/   LevelData, LevelCatalog, StarRating   (+ TestLevel01.asset, LevelCatalog.asset)
+  Levels/   LevelData, LevelCatalog, StarRating   (+ TestLevel01.asset in this folder;
+            the catalog asset lives at Assets/Levels/LevelCatalog.asset — data outside the code folder)
   Save/     SaveData, SaveManager (facade), ISaveStore, LocalFileSaveStore, SaveIntegrity,
             SaveMigrations, LivesSystem   ← robust local save + lives (done, 65/65 self-test)
-  App/      GameFlow
+  App/      GameFlow, ConnectivityService
   UI/       ScreenManager, UIScreen, ScreenTransition, CurtainOverlay, SafeAreaFitter, HeartsView,
             Screens/{Splash,MainMenu,LevelSelect,GameplayHud,Win,Lose,OutOfLives}Screen, HudController(legacy)
-  PowerUps/ (empty — M4)      Art/ (M6, TileSpriteSet)      Editor/ RootboundEditorTools, RootboundSelfTest
+  PowerUps/ (empty — M4)      Art/ (M6, TileSpriteSet)
+  Editor/   RootboundEditorTools, RootboundSelfTest, TestLevelBuilder, RootboundSceneBuilder
+Assets/Scenes/  Rootbound.unity (playable shell — in Build Settings), SampleScene.unity (engine sandbox)
+Assets/Levels/  LevelCatalog.asset       Assets/TextMesh Pro/  (TMP Essentials, imported)
 ```
 
 ## Current Status
@@ -48,12 +52,17 @@ Assets/Scripts/
 persists all progress to an integrity-checked (HMAC), atomic, `.bak`-auto-recovering, migrating
 local JSON file, autosaves on `OnApplicationPause`, and includes a full **lives/hearts** system
 (timestamp-based regen). No-login cloud restore via **Android Auto Backup** now (Google Play Games
-Saved Games later). See `ROOTBOUND_SAVE_SETUP.md`. **Scene/prefab wiring is a manual Editor step
-still pending** — follow `ROOTBOUND_M1_SETUP.md`. Once wired, the full
-Splash→Menu→LevelSelect→Gameplay→Win/Lose→Next loop runs with placeholder art.
+Saved Games later). See `ROOTBOUND_SAVE_SETUP.md`. **Scene wiring is now DONE**: the playable
+`Assets/Scenes/Rootbound.unity` is built and fully Inspector-wired by the one-click Editor tool
+**`Rootbound ▸ Build Full Game Scene`** (`Editor/RootboundSceneBuilder`), which also creates
+`Assets/Levels/LevelCatalog.asset` (3× TestLevel01) and imports TMP Essentials. `Rootbound.unity`
+is the single scene in Build Settings; `SampleScene.unity` is preserved as the raw engine sandbox.
+Open `Rootbound.unity` and press **Play** to run the full
+Splash→Menu→LevelSelect→Gameplay→Win/Lose→Next loop with placeholder art. (The manual step-by-step
+is still documented in `ROOTBOUND_M1_SETUP.md`; the tool replaces having to do it by hand.)
 
 Roadmap (milestones — keep this line current each session):
-- **M0** ✅ config (portrait lock, bundle id) · **M1** ✅ flow-shell code (wiring pending)
+- **M0** ✅ config (portrait lock, bundle id) · **M1** ✅ flow-shell code **+ scene wired & playable** (`Rootbound.unity` via `RootboundSceneBuilder`; TMP + catalog created)
 - **M2** level catalog + scrollable level-map with real save states (replace 3-button stub)
 - **M3** HUD to mockup (GOAL/WATER/stars, TMP), real Win/Lose panels · **M4** power-ups
   (Shovel/WaterDrop/Hint) · **M5** responsive polish + URP 2D renderer · **M6** art + juice
