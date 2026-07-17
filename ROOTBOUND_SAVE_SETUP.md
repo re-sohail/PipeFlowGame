@@ -28,15 +28,13 @@ covers what runs automatically vs. the few Editor/Android steps a human must do.
    heart on loss, saves the resume point, and records win stats.
 
 ## Android Auto Backup (free no-login cloud restore)
-- **Already effectively on:** Android's `allowBackup` defaults to true, so the save file is backed
-  up to the user's Google Drive and restored on reinstall/new device automatically — no code, no login.
-- **To refine it** (opt into the included rule files under `Assets/Plugins/Android/res/xml/`): in
-  **Player Settings → Publishing Settings**, enable **Custom Main Manifest**, then add these to the
-  generated `<application>` tag:
-  ```xml
-  android:fullBackupContent="@xml/backup_rules"
-  android:dataExtractionRules="@xml/data_extraction_rules"
-  ```
+- **On by default, nothing to configure:** Android's `allowBackup` defaults to true, so the save
+  file is backed up to the user's Google Drive and restored on reinstall/new device automatically —
+  no code, no login. Our save has no device-bound data that must be excluded, so the defaults are fine.
+- **Custom data-extraction rules are optional and NOT set up** (they aren't needed). Note: raw
+  `Assets/Plugins/Android/res/` is **obsolete in Unity 6** and breaks the Android build — so if you
+  ever want explicit rules, add them via a proper **Android Library plugin** (a `*.androidlib` folder
+  with its own manifest + `res/`), not a bare `res/` folder, then reference them from a Custom Main Manifest.
 - **Later milestone:** Google Play Games "Saved Games" (silent Google sign-in, true cross-device
   sync) plugs in behind `ISaveStore` as a cloud decorator, local file staying source of truth.
 

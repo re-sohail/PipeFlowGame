@@ -159,8 +159,10 @@ Select each manager and set its Inspector fields:
   leave `Top Band` 0.27 / `Bottom Band` 0.12 for now.
 
 **`LevelController`**
-- Confirm `Grid Manager` → GridRoot's `GridManager`; leave `Auto Start On Play` **unchecked**
-  (GameFlow drives level loading).
+- Confirm `Grid Manager` → GridRoot's `GridManager`. **Uncheck `Auto Start On Play`** on this
+  GameFlow-driven LevelController — it defaults **ON** (so standalone scenes like SampleScene play
+  immediately), but in the menu flow GameFlow must choose the level after Splash/Menu, or the level
+  would build before the menu shows.
 
 **`GameFlow`** — the hub:
 - `Screen Manager` → ScreenManager

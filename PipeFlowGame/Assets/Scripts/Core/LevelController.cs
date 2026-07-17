@@ -22,10 +22,10 @@ namespace PipeFlow.Core
         [SerializeField] private GridManager gridManager;
         [SerializeField] private LevelData levelData;
 
-        [Tooltip("When false, the level is not built on Start(); GameFlow drives which " +
-                 "level loads so the app can boot to a splash/menu first. Leave false in the " +
-                 "shipping flow; enable only for isolated gameplay-scene testing.")]
-        [SerializeField] private bool autoStartOnPlay = false;
+        [Tooltip("If true, the level builds on Start() — so a gameplay scene (like SampleScene) " +
+                 "plays immediately. Set FALSE on the LevelController in the full menu flow, where " +
+                 "GameFlow chooses the level after Splash/Menu, or the level would build before the menu.")]
+        [SerializeField] private bool autoStartOnPlay = true;
 
         [Header("Power-up starting counts")]
         [SerializeField] private int shovelCount = 3;

@@ -163,8 +163,10 @@ that news up services (skip a DI container until it hurts). A small **screen-flo
   manual step for the human (see `ROOTBOUND_M1_SETUP.md`); use `Editor/` scripts for tooling.
 - Don't introduce a new grid/pathing algorithm without checking `FlowSolver.cs` — extend it.
 - Don't hardcode level content in code — it's data (`LevelData`/`LevelCatalog`).
-- Don't call `GridManager.BuildGrid` without the built-in `ClearGrid` (grids would stack) and
-  don't re-enable `LevelController` auto-start in the shipping flow (`GameFlow` drives levels).
+- Don't call `GridManager.BuildGrid` without the built-in `ClearGrid` (grids would stack). Note
+  `LevelController.autoStartOnPlay` defaults **ON** so a standalone scene (SampleScene) plays
+  immediately; in the wired menu flow **uncheck it** on GameFlow's LevelController or the level
+  builds before Splash/Menu. (Editor helper: `Rootbound ▸ Fix Test Scene` sets up SampleScene.)
 - Don't target 60 fps, add Light2D, over-engineer DI/anti-tamper, or put secrets in strings.
 - Don't ship without the MUST compliance list above (privacy policy + Data Safety + UMP consent).
 - Save layer: don't add SQLite (the local file is source of truth), don't fight forward-clock
