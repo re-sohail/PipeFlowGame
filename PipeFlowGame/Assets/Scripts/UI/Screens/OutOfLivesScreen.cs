@@ -15,6 +15,7 @@ namespace PipeFlow.UI
     {
         [SerializeField] private GameFlow gameFlow;
         [SerializeField] private SaveManager saveManager;
+        [SerializeField] private ConnectivityService connectivity;
         [SerializeField] private TMP_Text timerText;
         [SerializeField] private Button waitButton;      // dismiss, back to level select
         [SerializeField] private Button watchAdButton;   // stub: grants +1 life for now
@@ -30,8 +31,15 @@ namespace PipeFlow.UI
 
         private void Update()
         {
-            if (!IsShown || timerText == null || saveManager == null) return;
-            timerText.SetText(FormatTime(saveManager.SecondsToNextLife()));
+            if (!IsShown) return;
+
+            if (timerText != null && saveManager != null)
+                timerText.SetText(FormatTime(saveManager.SecondsToNextLife()));
+
+            // The "watch ad" refill needs a connection — hide it while offline so the player
+            // isn't offered something that can't work. Wait/Menu still function offline.
+            if (watchAdButton != null && connectivity != null)
+                watchAdButton.gameObject.SetActive(connectivity.IsOnline);
         }
 
         private void OnDismiss()

@@ -76,6 +76,9 @@ bands; `StarRating` scores stars from moves-used vs par.
 controller owns state → UI is purely reactive); **UI never drives gameplay logic**; extend
 `FlowSolver`, never duplicate pathing; content is **data, not code**; decouple SDKs behind
 interfaces (`ISaveService`/`IAdsService`/…) so gameplay never `#if`s on a vendor.
+**Offline-first:** no network call is required to launch, play, or save (local file + device-clock
+lives; verified — zero network APIs in scripts). Optional online features (ads, cloud sync) must
+degrade gracefully — gate them on `ConnectivityService` and never block play/saving on connectivity.
 
 ## Coding Conventions
 - PascalCase public / camelCase private; prefer `[SerializeField] private` over public.
