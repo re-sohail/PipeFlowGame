@@ -1,0 +1,191 @@
+{
+  "rocks": [
+    {
+      "name": "LP_Rock_01",
+      "tier": "Small",
+      "tris": 200,
+      "verts": 111,
+      "size_m": [
+        0.3153,
+        0.3451,
+        0.1794
+      ],
+      "sprite": "Rock_Small_01.png"
+    },
+    {
+      "name": "LP_Rock_02",
+      "tier": "Small",
+      "tris": 200,
+      "verts": 103,
+      "size_m": [
+        0.3397,
+        0.2987,
+        0.1355
+      ],
+      "sprite": "Rock_Small_02.png"
+    },
+    {
+      "name": "LP_Rock_03",
+      "tier": "Small",
+      "tris": 199,
+      "verts": 105,
+      "size_m": [
+        0.3883,
+        0.3181,
+        0.159
+      ],
+      "sprite": "Rock_Small_03.png"
+    },
+    {
+      "name": "LP_Rock_04",
+      "tier": "Small",
+      "tris": 199,
+      "verts": 112,
+      "size_m": [
+        0.315,
+        0.3177,
+        0.1405
+      ],
+      "sprite": "Rock_Small_04.png"
+    },
+    {
+      "name": "LP_Rock_05",
+      "tier": "Small",
+      "tris": 199,
+      "verts": 103,
+      "size_m": [
+        0.3479,
+        0.3302,
+        0.1312
+      ],
+      "sprite": "Rock_Small_05.png"
+    },
+    {
+      "name": "LP_Rock_06",
+      "tier": "Medium",
+      "tris": 380,
+      "verts": 196,
+      "size_m": [
+        0.9064,
+        0.7825,
+        0.3238
+      ],
+      "sprite": "Rock_Medium_01.png"
+    },
+    {
+      "name": "LP_Rock_07",
+      "tier": "Medium",
+      "tris": 379,
+      "verts": 197,
+      "size_m": [
+        0.7344,
+        0.7844,
+        0.3495
+      ],
+      "sprite": "Rock_Medium_02.png"
+    },
+    {
+      "name": "LP_Rock_08",
+      "tier": "Medium",
+      "tris": 379,
+      "verts": 201,
+      "size_m": [
+        0.866,
+        0.8633,
+        0.36
+      ],
+      "sprite": "Rock_Medium_03.png"
+    },
+    {
+      "name": "LP_Rock_09",
+      "tier": "Medium",
+      "tris": 379,
+      "verts": 193,
+      "size_m": [
+        0.713,
+        0.6969,
+        0.4088
+      ],
+      "sprite": "Rock_Medium_04.png"
+    },
+    {
+      "name": "LP_Rock_10",
+      "tier": "Medium",
+      "tris": 379,
+      "verts": 192,
+      "size_m": [
+        0.6586,
+        0.8306,
+        0.3902
+      ],
+      "sprite": "Rock_Medium_05.png"
+    },
+    {
+      "name": "LP_Rock_11",
+      "tier": "Large",
+      "tris": 620,
+      "verts": 315,
+      "size_m": [
+        1.8271,
+        1.464,
+        0.6885
+      ],
+      "sprite": "Rock_Large_01.png"
+    },
+    {
+      "name": "LP_Rock_12",
+      "tier": "Large",
+      "tris": 620,
+      "verts": 317,
+      "size_m": [
+        1.3784,
+        1.4401,
+        0.6177
+      ],
+      "sprite": "Rock_Large_02.png"
+    },
+    {
+      "name": "LP_Rock_13",
+      "tier": "Large",
+      "tris": 620,
+      "verts": 315,
+      "size_m": [
+        1.8149,
+        1.6811,
+        0.7462
+      ],
+      "sprite": "Rock_Large_03.png"
+    },
+    {
+      "name": "LP_Rock_14",
+      "tier": "Large",
+      "tris": 619,
+      "verts": 313,
+      "size_m": [
+        1.5837,
+        1.5785,
+        0.6351
+      ],
+      "sprite": "Rock_Large_04.png"
+    },
+    {
+      "name": "LP_Rock_15",
+      "tier": "Large",
+      "tris": 619,
+      "verts": 319,
+      "size_m": [
+        1.4786,
+        1.3622,
+        0.6534
+      ],
+      "sprite": "Rock_Large_05.png"
+    }
+  ],
+  "atlas": [
+    "Rock_Atlas_BaseColor",
+    "Rock_Atlas_Normal",
+    "Rock_Atlas_AO"
+  ],
+  "atlas_size": 2048,
+  "total_tris": 5991
+}
